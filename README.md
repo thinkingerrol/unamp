@@ -48,3 +48,16 @@ app.exec()
 ```bash
 uv run pytest
 ```
+
+## Release build
+
+On Linux:
+
+```bash
+./build.sh
+```
+
+Use `./build.sh minor` or `./build.sh major` to select the version increment.
+The script requires a clean Git working tree, bumps `pyproject.toml`, builds
+distributions, creates a tag, pushes it, and creates a GitHub release when
+`gh` is installed.
