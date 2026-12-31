@@ -5,6 +5,7 @@ from pathlib import Path
 from qtpy.QtCore import Qt, QStandardPaths
 from qtpy.QtGui import QKeySequence
 from qtpy.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent
+from qtpy.QtGui import QMouseEvent
 from qtpy.QtMultimedia import QMediaPlayer
 from qtpy.QtWidgets import (
     QFileDialog,
@@ -52,6 +53,7 @@ class MainWindow(QMainWindow):
         self.time_label = QLabel("0:00 / 0:00")
         self.seek_slider = QSlider(Qt.Orientation.Horizontal)
         self.seek_slider.setRange(0, 0)
+        self.seek_slider.mousePressEvent = self._seek_slider_mouse_press
         self.volume_slider = QSlider(Qt.Orientation.Horizontal)
         self.volume_slider.setRange(0, 100)
         self.volume_slider.setValue(self.player.volume())
@@ -143,6 +145,24 @@ class MainWindow(QMainWindow):
                 state == QMediaPlayer.PlaybackState.PlayingState
             )
         )
+
+    def _seek_slider_mouse_press(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            groove = self.seek_slider.rect()
+            ratio = max(0.0, min(1.0, event.position().x() / groove.width()))
+            position = round(
+                self.seek_slider.minimum()
+                + ratio
+                * (
+                    self.seek_slider.maximum()
+                    - self.seek_slider.minimum()
+                )
+            )
+            self.seek_slider.setValue(position)
+            self.player.seek(position)
+            event.accept()
+            return
+        super(QSlider, self.seek_slider).mousePressEvent(event)
 
     def _create_playback_shortcut(self) -> None:
         action = QAction("Play/Pause", self)
