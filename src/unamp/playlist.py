@@ -92,11 +92,15 @@ class Playlist:
             return None
         if self._current_index is None:
             return self.select(0)
-        return self.select((self._current_index + 1) % len(self._tracks))
+        if self._current_index + 1 >= len(self._tracks):
+            return None
+        return self.select(self._current_index + 1)
 
     def previous(self) -> Track | None:
         if not self._tracks:
             return None
         if self._current_index is None:
             return self.select(len(self._tracks) - 1)
-        return self.select((self._current_index - 1) % len(self._tracks))
+        if self._current_index - 1 < 0:
+            return None
+        return self.select(self._current_index - 1)

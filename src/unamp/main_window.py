@@ -327,7 +327,11 @@ class MainWindow(QMainWindow):
 
     def _on_media_status(self, status: object) -> None:
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
-            self.play_next()
+            next_track = self.playlist.next()
+            if next_track is None:
+                self.player.pause()
+            else:
+                self._select_and_play(next_track)
 
     def _update_playback_state(self, state: object) -> None:
         is_playing = state == QMediaPlayer.PlaybackState.PlayingState

@@ -42,12 +42,13 @@ def test_move_updates_current_selection() -> None:
     assert playlist.current_index == 2
 
 
-def test_navigation_wraps_and_handles_empty_playlist() -> None:
+def test_navigation_stops_at_playlist_edges_and_handles_empty_playlist() -> None:
     playlist = Playlist()
     assert playlist.next() is None
 
     playlist.add([Path("one.mp3"), Path("two.mp3")])
     assert playlist.next().path.name == "one.mp3"  # type: ignore[union-attr]
     assert playlist.next().path.name == "two.mp3"  # type: ignore[union-attr]
-    assert playlist.next().path.name == "one.mp3"  # type: ignore[union-attr]
-    assert playlist.previous().path.name == "two.mp3"  # type: ignore[union-attr]
+    assert playlist.next() is None
+    assert playlist.previous().path.name == "one.mp3"  # type: ignore[union-attr]
+    assert playlist.previous() is None
