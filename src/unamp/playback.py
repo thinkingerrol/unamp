@@ -50,6 +50,15 @@ class PlaybackController(QObject):
     def is_muted(self) -> bool:
         return self.audio_output.isMuted()
 
+    def is_playing(self) -> bool:
+        return self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+
+    def is_paused(self) -> bool:
+        return self.player.playbackState() == QMediaPlayer.PlaybackState.PausedState
+
+    def resume(self) -> None:
+        self.player.play()
+
     def position(self) -> int:
         return self.player.position()
 
