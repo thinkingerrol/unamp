@@ -15,6 +15,8 @@ from qtpy.QtWidgets import (
     QMainWindow,
     QPushButton,
     QSlider,
+    QSystemTrayIcon,
+    QMenu,
     QWidget,
 )
 
@@ -74,6 +76,40 @@ class MainWindow(QMainWindow):
         self._create_seek_shortcuts()
         self._restore_playlist()
         self.playlist_view.setFocus(Qt.FocusReason.OtherFocusReason)
+        self._create_tray_icon()
+
+    def _create_tray_icon(self) -> None:
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+
+        self.tray_icon = QSystemTrayIcon(application_icon(), self)
+        menu = QMenu(self)
+        show_action = menu.addAction("Show Unamp")
+        show_action.triggered.connect(self.show_and_raise)
+        menu.addSeparator()
+        quit_action = menu.addAction("Quit")
+        quit_action.triggered.connect(self.close)
+
+        self.tray_icon.setContextMenu(menu)
+        self.tray_icon.setToolTip("Unamp")
+        self.tray_icon.activated.connect(self._tray_activated)
+        self.tray_icon.show()
+        self.tray_icon_available = True
+
+    def show_and_raise(self) -> None:
+        if self.isMinimized():
+            self.setWindowState(
+                self.windowState() & ~Qt.WindowState.WindowMinimized
+            )
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.setFocus(Qt.FocusReason.ActiveWindowFocusReason)
+        self.repaint()
+
+    def _tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            self.show_and_raise()
 
     def _build_layout(self) -> None:
         container = BoomboxSkin()
@@ -376,6 +412,8 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:
         self._save_playlist()
         self.player.pause()
+        if getattr(self, "tray_icon_available", False):
+            self.tray_icon.hide()
         event.accept()
 
     @staticmethod
