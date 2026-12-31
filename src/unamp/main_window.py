@@ -8,17 +8,16 @@ from qtpy.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent
 from qtpy.QtMultimedia import QMediaPlayer
 from qtpy.QtWidgets import (
     QFileDialog,
-    QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
     QPushButton,
     QSlider,
-    QVBoxLayout,
     QWidget,
 )
 
+from unamp.boombox_skin import BoomboxSkin
 from unamp.library import discover_mp3_files
 from unamp.icons import application_icon
 from unamp.metadata import read_metadata
@@ -65,17 +64,18 @@ class MainWindow(QMainWindow):
         self.play_pause_button = QPushButton("Play")
         self.previous_button = QPushButton("Previous")
         self.next_button = QPushButton("Next")
-        self.mute_button = QPushButton("Mute")
 
         self._build_layout()
         self._connect_signals()
-        self._create_menu()
         self._create_playback_shortcut()
+        self._create_quit_shortcut()
+        self._create_seek_shortcuts()
         self._restore_playlist()
+        self.playlist_view.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def _build_layout(self) -> None:
-        controls = QHBoxLayout()
-        for button in (
+        container = BoomboxSkin()
+        for widget in (
             self.open_button,
             self.open_folder_button,
             self.remove_button,
@@ -84,25 +84,40 @@ class MainWindow(QMainWindow):
             self.previous_button,
             self.play_pause_button,
             self.next_button,
+            self.playlist_view,
+            self.metadata_label,
+            self.seek_slider,
+            self.time_label,
+            self.volume_slider,
         ):
-            controls.addWidget(button)
+            widget.setParent(container)
 
-        volume_row = QHBoxLayout()
-        volume_row.addWidget(QLabel("Volume"))
-        volume_row.addWidget(self.volume_slider)
-        volume_row.addWidget(self.mute_button)
+        self.open_button.setGeometry(242, 208, 72, 34)
+        self.open_folder_button.setGeometry(322, 208, 72, 34)
+        self.remove_button.setGeometry(402, 208, 72, 34)
+        self.move_up_button.setGeometry(482, 208, 72, 34)
+        self.move_down_button.setGeometry(482, 250, 72, 34)
+        self.previous_button.setGeometry(242, 250, 72, 34)
+        self.play_pause_button.setGeometry(322, 250, 72, 34)
+        self.next_button.setGeometry(402, 250, 72, 34)
+        self.volume_slider.setGeometry(242, 286, 312, 20)
+        self.playlist_view.setGeometry(242, 314, 312, 72)
+        self.metadata_label.setGeometry(242, 392, 312, 24)
+        self.seek_slider.setGeometry(242, 424, 312, 20)
+        self.time_label.setGeometry(242, 446, 312, 22)
 
-        layout = QVBoxLayout()
-        layout.addWidget(self.playlist_view)
-        layout.addWidget(self.metadata_label)
-        layout.addWidget(self.seek_slider)
-        layout.addWidget(self.time_label)
-        layout.addLayout(controls)
-        layout.addLayout(volume_row)
-
-        container = QWidget()
-        container.setLayout(layout)
+        container.setStyleSheet(
+            "QPushButton { background: #c7d0d8; color: #111820; border: 2px solid #6f7d8a;"
+            "border-radius: 6px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:pressed { background: #f97316; }"
+            "QListWidget, QLabel { background: #071b24; color: #8ff7df;"
+            "border: 1px solid #2dd4bf; }"
+            "QSlider::groove:horizontal { height: 6px; background: #26313b; }"
+            "QSlider::handle:horizontal { width: 18px; background: #f97316; margin: -6px 0; }"
+        )
+        container.setMinimumSize(800, 520)
         self.setCentralWidget(container)
+        self._skin = container
 
     def _connect_signals(self) -> None:
         self.open_button.clicked.connect(self.open_files)
@@ -113,7 +128,6 @@ class MainWindow(QMainWindow):
         self.play_pause_button.clicked.connect(self.toggle_playback)
         self.previous_button.clicked.connect(self.play_previous)
         self.next_button.clicked.connect(self.play_next)
-        self.mute_button.clicked.connect(self.toggle_mute)
         self.playlist_view.itemDoubleClicked.connect(self._play_item)
         self.seek_slider.sliderMoved.connect(self.player.seek)
         self.volume_slider.valueChanged.connect(self.player.set_volume)
@@ -124,19 +138,11 @@ class MainWindow(QMainWindow):
         self.player.media_status_changed.connect(self._on_media_status)
         self.player.error_changed.connect(self._show_error)
 
-    def _create_menu(self) -> None:
-        file_menu = self.menuBar().addMenu("&File")
-        open_action = QAction("&Open MP3 files...", self)
-        open_action.triggered.connect(self.open_files)
-        file_menu.addAction(open_action)
-
-        open_folder_action = QAction("Open &folder...", self)
-        open_folder_action.triggered.connect(self.open_folder)
-        file_menu.addAction(open_folder_action)
-
-        quit_action = QAction("&Quit", self)
-        quit_action.triggered.connect(self.close)
-        file_menu.addAction(quit_action)
+        self.player.playback_state_changed.connect(
+            lambda state: self._skin.set_meter_active(
+                state == QMediaPlayer.PlaybackState.PlayingState
+            )
+        )
 
     def _create_playback_shortcut(self) -> None:
         action = QAction("Play/Pause", self)
@@ -144,6 +150,30 @@ class MainWindow(QMainWindow):
         action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         action.triggered.connect(self.toggle_playback)
         self.addAction(action)
+
+    def _create_quit_shortcut(self) -> None:
+        action = QAction("Quit", self)
+        action.setShortcut(QKeySequence("Ctrl+W"))
+        action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        action.triggered.connect(self.close)
+        self.addAction(action)
+
+    def _create_seek_shortcuts(self) -> None:
+        left = QAction("Seek backward", self)
+        left.setShortcut(QKeySequence(Qt.Key.Key_Left))
+        left.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        left.triggered.connect(lambda: self._seek_by(-5000))
+        self.addAction(left)
+
+        right = QAction("Seek forward", self)
+        right.setShortcut(QKeySequence(Qt.Key.Key_Right))
+        right.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        right.triggered.connect(lambda: self._seek_by(5000))
+        self.addAction(right)
+
+    def _seek_by(self, offset_ms: int) -> None:
+        position = max(0, min(self.player.duration(), self.player.position() + offset_ms))
+        self.player.seek(position)
 
     def open_files(self) -> None:
         paths, _ = QFileDialog.getOpenFileNames(
@@ -237,7 +267,16 @@ class MainWindow(QMainWindow):
         if self.player.is_playing():
             self.player.pause()
         elif self.player.is_paused():
-            self.player.resume()
+            selected_index = self.playlist_view.currentRow()
+            if (
+                selected_index >= 0
+                and selected_index != self.playlist.current_index
+            ):
+                self.playlist.select(selected_index)
+                self.load_current_track()
+                self.player.play()
+            else:
+                self.player.resume()
         else:
             self.play()
 
@@ -250,11 +289,6 @@ class MainWindow(QMainWindow):
         track = self.playlist.next()
         if track is not None:
             self._select_and_play(track)
-
-    def toggle_mute(self) -> None:
-        muted = not self.player.is_muted()
-        self.player.set_muted(muted)
-        self.mute_button.setText("Unmute" if muted else "Mute")
 
     def load_current_track(self) -> None:
         track = self.playlist.current_track
