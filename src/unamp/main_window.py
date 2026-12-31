@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, QStandardPaths
 from qtpy.QtGui import QKeySequence
 from qtpy.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent
 from qtpy.QtMultimedia import QMediaPlayer
@@ -23,6 +23,7 @@ from unamp.library import discover_mp3_files
 from unamp.metadata import read_metadata
 from unamp.playback import PlaybackController
 from unamp.playlist import Playlist
+from unamp.playlist_store import load_playlist_paths, save_playlist_paths
 
 
 class MainWindow(QMainWindow):
@@ -34,6 +35,14 @@ class MainWindow(QMainWindow):
 
         self.playlist = Playlist()
         self.player = PlaybackController()
+        self.playlist_store_path = (
+            Path(
+                QStandardPaths.writableLocation(
+                    QStandardPaths.StandardLocation.AppDataLocation
+                )
+            )
+            / "playlist.json"
+        )
 
         self.playlist_view = QListWidget()
         self.playlist_view.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
@@ -60,6 +69,7 @@ class MainWindow(QMainWindow):
         self._connect_signals()
         self._create_menu()
         self._create_playback_shortcut()
+        self._restore_playlist()
 
     def _build_layout(self) -> None:
         controls = QHBoxLayout()
@@ -155,6 +165,23 @@ class MainWindow(QMainWindow):
             self.playlist.select(0)
             self.playlist_view.setCurrentRow(0)
             self.load_current_track()
+        self._save_playlist()
+
+    def _restore_playlist(self) -> None:
+        restored = self.playlist.add(load_playlist_paths(self.playlist_store_path))
+        if not restored:
+            return
+        for track in restored:
+            self.playlist_view.addItem(track.name)
+        self.playlist.select(0)
+        self.playlist_view.setCurrentRow(0)
+        self.load_current_track()
+
+    def _save_playlist(self) -> None:
+        save_playlist_paths(
+            self.playlist_store_path,
+            [track.path for track in self.playlist.tracks],
+        )
 
     def _refresh_playlist_view(self) -> None:
         self.playlist_view.clear()
@@ -169,6 +196,7 @@ class MainWindow(QMainWindow):
         if removed is None:
             return
         self.playlist_view.takeItem(index)
+        self._save_playlist()
         if self.playlist.current_index is None:
             self.metadata_label.setText("No track selected")
             self.seek_slider.setRange(0, 0)
@@ -193,6 +221,7 @@ class MainWindow(QMainWindow):
         self.playlist_view.setCurrentRow(
             self.playlist.current_index if self.playlist.current_index is not None else -1
         )
+        self._save_playlist()
 
     def play(self) -> None:
         if self.playlist.current_track is None:
@@ -283,6 +312,7 @@ class MainWindow(QMainWindow):
         event.acceptProposedAction()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        self._save_playlist()
         self.player.stop()
         event.accept()
 
