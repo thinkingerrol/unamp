@@ -14,6 +14,24 @@ uv sync
 uv run unamp
 ```
 
+Run the package module directly:
+
+```bash
+uv run python -m unamp
+```
+
+Embed the reusable player widget/window in another Qt application:
+
+```python
+from qtpy.QtWidgets import QApplication
+from unamp import UnampPlayer
+
+app = QApplication([])
+player = UnampPlayer()
+player.show()
+app.exec()
+```
+
 ## Test
 
 ```bash
