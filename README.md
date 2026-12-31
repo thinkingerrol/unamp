@@ -60,5 +60,6 @@ On Linux:
 Use `./build.sh minor` or `./build.sh major` to select the version increment.
 The script requires `uv`, `git`, and a clean Git working tree. It bumps
 `pyproject.toml`, builds distributions with `uv build` (without creating a
-temporary build venv that requires `python3-venv`), creates a tag, pushes it,
-and creates a GitHub release when `gh` is installed.
+temporary build venv that requires `python3-venv`), creates a tag, and pushes
+it. GitHub Actions then builds the release assets and publishes the GitHub
+release, so no local GitHub CLI or GitHub API token is required.

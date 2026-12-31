@@ -49,26 +49,4 @@ git tag "$tag"
 git push
 git push origin "$tag"
 
-if ! command -v gh >/dev/null 2>&1; then
-  echo "GitHub CLI is unavailable; release was tagged and built but not published" >&2
-  exit 0
-fi
-
-if gh release view "$tag" >/dev/null 2>&1; then
-  echo "GitHub release $tag already exists"
-  exit 0
-fi
-
-previous_tag="$(git describe --tags --abbrev=0 "$tag~1" 2>/dev/null || true)"
-if [[ -n "$previous_tag" ]]; then
-  commit_range="$previous_tag..HEAD"
-else
-  commit_range="HEAD"
-fi
-commits="$(git log "$commit_range" --pretty=format:'%s')"
-release_notes="## Release v$new_version"$'\n\n'"$commits"
-
-mapfile -t assets < <(find dist -maxdepth 1 -type f -print)
-gh release create "$tag" "${assets[@]}" \
-  --title "v$new_version" \
-  --notes "$release_notes"
+echo "Git tag $tag pushed; GitHub Actions will build and publish the release"
