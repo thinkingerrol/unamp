@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Unamp
+Comment=Quiet desktop MP3 player
+Exec=unamp
+Icon=unamp
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=Unamp

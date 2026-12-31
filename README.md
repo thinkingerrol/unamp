@@ -2,6 +2,17 @@
 
 Unamp is a lightweight desktop MP3 player built with QtPy and PySide6.
 
+The application uses a quiet-music icon (crescent moon and music note), visible
+on desktop task switchers such as Debian's Alt-Tab.
+
+For desktop integration, install `org.thinkingerrol.unamp.desktop` into
+`~/.local/share/applications/` and install `assets/unamp.svg` as
+`~/.local/share/icons/hicolor/scalable/apps/unamp.svg`. Then run:
+
+```bash
+update-desktop-database ~/.local/share/applications
+```
+
 ## Setup
 
 ```bash

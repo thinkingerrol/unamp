@@ -20,6 +20,7 @@ from qtpy.QtWidgets import (
 )
 
 from unamp.library import discover_mp3_files
+from unamp.icons import application_icon
 from unamp.metadata import read_metadata
 from unamp.playback import PlaybackController
 from unamp.playlist import Playlist
@@ -30,6 +31,8 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Unamp")
+        self.setWindowIcon(application_icon())
+        self.setObjectName("Unamp")
         self.resize(800, 520)
         self.setAcceptDrops(True)
 
