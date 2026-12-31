@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #111820;
+  }
+  body {
+    display: grid;
+    place-items: center;
+  }
+  .boombox {
+    position: relative;
+    width: 800px;
+    height: 520px;
+    transform-origin: center;
+    border: 4px solid #05080b;
+    border-radius: 26px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.08), transparent 22%),
+      linear-gradient(90deg, #252d36, #3a4551 45%, #252d36);
+    box-shadow: inset 0 0 0 16px #202833;
+    transform: scale(var(--boombox-scale, 1));
+  }
+  .handle {
+    position: absolute;
+    left: 292px;
+    top: 18px;
+    width: 216px;
+    height: 44px;
+    border: 12px solid #11161c;
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .speaker {
+    position: absolute;
+    top: 134px;
+    width: 164px;
+    height: 164px;
+    border: 5px solid #10151b;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle,
+        #080b0f 0 8px,
+        #344150 9px 11px,
+        #080b0f 12px 18px);
+    box-shadow: inset 0 0 0 18px #1a222b, 0 8px 16px #05080b;
+  }
+  .speaker.left { left: 46px; }
+  .speaker.right { right: 46px; }
+  .speaker::before {
+    content: "";
+    position: absolute;
+    inset: 52px;
+    border: 3px solid #566270;
+    border-radius: 50%;
+    background: #080b0f;
+  }
+  .display {
+    position: absolute;
+    left: 242px;
+    top: 68px;
+    width: 316px;
+    height: 124px;
+    padding: 16px;
+    border: 3px solid #05080b;
+    border-radius: 12px;
+    background: #071b24;
+    box-shadow: inset 0 0 18px #02090d;
+  }
+  .display::after {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border: 1px solid #2dd4bf;
+    box-shadow: 0 0 8px rgba(45,212,191,.35);
+  }
+  .meter {
+    position: absolute;
+    left: 286px;
+    top: 168px;
+    display: flex;
+    gap: 6px;
+  }
+  .meter i {
+    width: 13px;
+    height: 7px;
+    border-radius: 2px;
+    background: #26313b;
+  }
+  .meter i:nth-child(n+9) { background: #4a2f28; }
+  body.meter-active .meter i {
+    animation: meter 700ms ease-in-out infinite alternate;
+  }
+  body.meter-active .meter i:nth-child(3n+1) { animation-delay: -300ms; }
+  body.meter-active .meter i:nth-child(3n+2) { animation-delay: -500ms; }
+  body.meter-active .meter i:nth-child(n+9) { --on: #f97316; }
+  body.meter-active .meter i { --on: #22c55e; }
+  @keyframes meter {
+    0%, 35% { background: #26313b; }
+    100% { background: var(--on); box-shadow: 0 0 6px var(--on); }
+  }
+</style>
+<script>
+  const box = document.querySelector('.boombox');
+  function resizeBoombox() {
+    const scale = Math.min(innerWidth / 800, innerHeight / 520);
+    box.style.setProperty('--boombox-scale', scale);
+  }
+  addEventListener('resize', resizeBoombox);
+  resizeBoombox();
+</script>
+</head>
+<body>
+  <main class="boombox">
+    <div class="handle"></div>
+    <div class="speaker left"></div>
+    <div class="speaker right"></div>
+    <div class="display"></div>
+    <div class="meter">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </main>
+</body>
+</html>

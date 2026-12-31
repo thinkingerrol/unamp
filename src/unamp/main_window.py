@@ -94,19 +94,23 @@ class MainWindow(QMainWindow):
         ):
             widget.setParent(container)
 
-        self.open_button.setGeometry(242, 208, 72, 34)
-        self.open_folder_button.setGeometry(322, 208, 72, 34)
-        self.remove_button.setGeometry(402, 208, 72, 34)
-        self.move_up_button.setGeometry(482, 208, 72, 34)
-        self.move_down_button.setGeometry(482, 250, 72, 34)
-        self.previous_button.setGeometry(242, 250, 72, 34)
-        self.play_pause_button.setGeometry(322, 250, 72, 34)
-        self.next_button.setGeometry(402, 250, 72, 34)
-        self.volume_slider.setGeometry(242, 286, 312, 20)
-        self.playlist_view.setGeometry(242, 314, 312, 72)
-        self.metadata_label.setGeometry(242, 392, 312, 24)
-        self.seek_slider.setGeometry(242, 424, 312, 20)
-        self.time_label.setGeometry(242, 446, 312, 22)
+        container.set_control_layout(
+            {
+                self.open_button: (242, 208, 72, 34),
+                self.open_folder_button: (322, 208, 72, 34),
+                self.remove_button: (402, 208, 72, 34),
+                self.move_up_button: (482, 208, 72, 34),
+                self.move_down_button: (482, 250, 72, 34),
+                self.previous_button: (242, 250, 72, 34),
+                self.play_pause_button: (322, 250, 72, 34),
+                self.next_button: (402, 250, 72, 34),
+                self.volume_slider: (242, 286, 312, 20),
+                self.playlist_view: (242, 314, 312, 72),
+                self.metadata_label: (242, 392, 312, 24),
+                self.seek_slider: (242, 424, 312, 20),
+                self.time_label: (242, 446, 312, 22),
+            }
+        )
 
         container.setStyleSheet(
             "QPushButton { background: #c7d0d8; color: #111820; border: 2px solid #6f7d8a;"
