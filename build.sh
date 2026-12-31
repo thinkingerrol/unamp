@@ -37,7 +37,7 @@ git add pyproject.toml src/unamp/version.py
 git commit -m "chore: bump version to v$new_version"
 
 rm -rf dist
-uv run python -m build
+uv build
 
 wheel="$(find dist -maxdepth 1 -name '*-py3-none-any.whl' -print -quit)"
 cp "$wheel" "dist/unamp-0-py3-none-any.whl"

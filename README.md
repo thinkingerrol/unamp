@@ -58,6 +58,7 @@ On Linux:
 ```
 
 Use `./build.sh minor` or `./build.sh major` to select the version increment.
-The script requires a clean Git working tree, bumps `pyproject.toml`, builds
-distributions, creates a tag, pushes it, and creates a GitHub release when
-`gh` is installed.
+The script requires `uv`, `git`, and a clean Git working tree. It bumps
+`pyproject.toml`, builds distributions with `uv build` (without creating a
+temporary build venv that requires `python3-venv`), creates a tag, pushes it,
+and creates a GitHub release when `gh` is installed.
