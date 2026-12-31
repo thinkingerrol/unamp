@@ -60,7 +60,6 @@ class MainWindow(QMainWindow):
         self.move_up_button = QPushButton("Move Up")
         self.move_down_button = QPushButton("Move Down")
         self.play_pause_button = QPushButton("Play")
-        self.stop_button = QPushButton("Stop")
         self.previous_button = QPushButton("Previous")
         self.next_button = QPushButton("Next")
         self.mute_button = QPushButton("Mute")
@@ -81,7 +80,6 @@ class MainWindow(QMainWindow):
             self.move_down_button,
             self.previous_button,
             self.play_pause_button,
-            self.stop_button,
             self.next_button,
         ):
             controls.addWidget(button)
@@ -110,7 +108,6 @@ class MainWindow(QMainWindow):
         self.move_up_button.clicked.connect(self.move_selected_up)
         self.move_down_button.clicked.connect(self.move_selected_down)
         self.play_pause_button.clicked.connect(self.toggle_playback)
-        self.stop_button.clicked.connect(self.player.stop)
         self.previous_button.clicked.connect(self.play_previous)
         self.next_button.clicked.connect(self.play_next)
         self.mute_button.clicked.connect(self.toggle_mute)
@@ -201,7 +198,7 @@ class MainWindow(QMainWindow):
             self.metadata_label.setText("No track selected")
             self.seek_slider.setRange(0, 0)
             self.time_label.setText("0:00 / 0:00")
-            self.player.stop()
+            self.player.pause()
         else:
             self.playlist_view.setCurrentRow(self.playlist.current_index)
             self.load_current_track()
@@ -313,7 +310,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self._save_playlist()
-        self.player.stop()
+        self.player.pause()
         event.accept()
 
     @staticmethod
